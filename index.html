@@ -3,8 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Game Hub 🎮</title>
-   <style>
-
+    <style>
 /* ===== GAMING NEON THEME ===== */
 
 body {
@@ -177,25 +176,85 @@ input {
 #game-area button {
     margin-bottom: 15px;
 }
+.rps-bg {
+    background: linear-gradient(135deg, #ff416c, #ff4b2b);
+}
+.snake-bg {
+    background: linear-gradient(135deg, #1d976c, #93f9b9);
+}
+.reaction-bg {
+    background: linear-gradient(135deg, #ff9966, #ff5e62);
+}
+.snake-bg {
+    background: radial-gradient(circle at center, #0f2027, #203a43, #2c5364);
+}
+
+#snakeCanvas {
+    border-radius: 20px;
+    box-shadow: 0 0 40px #00ffcc;
+    margin-top: 20px;
+}
+.math-bg {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+}
+.fight-bg {
+    background: linear-gradient(135deg, #1f1c2c, #928dab);
+}
 
 </style>
 </head>
 <body>
     <h1>Welcome to Game Hub 🎮</h1>
-    <p>Choose a game and have fun!</p>
-    <div class="game-container">
-        <button onclick="playGuess()">Guess the Number</button>
-        <button onclick="playClicker()">Clicker Game</button>
-        <button onclick="playTicTacToe()">Tic Tac Toe</button>
-        <button onclick="playMemory()">Memory Game</button>
-        <button onclick="playQuiz()">Quiz Game</button>
-    </div>
+    <p id="welcomeText">Choose your mode to continue</p>
+
+<div id="mode-selection" class="game-container">
+    <button onclick="showSolo()">🎮 Solo Games</button>
+    <button onclick="showMulti()">👥 2 Player Games</button>
+</div>
+
+<div id="solo-games" class="game-container" style="display:none;">
+    <button onclick="goBack()">⬅ Back</button>
+    <button onclick="playGuess()">Guess the Number</button>
+    <button onclick="playClicker()">Clicker Game</button>
+    <button onclick="playQuiz()">Quiz Game</button>
+    <button onclick="playSnake()">Snake Game</button>
+    <button onclick="playReaction()">Reaction Test</button>
+    <button onclick="playMath()">Math Challenge</button>
+    <button onclick="playRPS()">Rock Paper Scissors</button>
+</div>
+
+<div id="multi-games" class="game-container" style="display:none;">
+    <button onclick="goBack()">⬅ Back</button>
+    <button onclick="playTicTacToe()">Tic Tac Toe</button>
+    <button onclick="playSnakeMulti()">2 Player Snake</button>
+    <button onclick="playAimDuel()">Aim Duel</button>
+    <button onclick="playFightGame()">🥊 Fighting Game</button>
+</div>
+
+
     <div id="game-area"></div>
 
     <script>
         function restartGame(gameFunction) {
             gameFunction();
         }
+            function showSolo() {
+        document.getElementById("mode-selection").style.display = "none";
+        document.getElementById("solo-games").style.display = "grid";
+    }
+
+    function showMulti() {
+        document.getElementById("mode-selection").style.display = "none";
+        document.getElementById("multi-games").style.display = "grid";
+    }
+
+    function goBack() {
+        document.getElementById("mode-selection").style.display = "grid";
+        document.getElementById("solo-games").style.display = "none";
+        document.getElementById("multi-games").style.display = "none";
+        document.getElementById("game-area").innerHTML = "";
+    }
+
 
         // --- Keep all your existing game JS exactly as before ---
         // Guess the Number
@@ -441,10 +500,12 @@ function playQuiz() {
     let score = 0;
 
     area.innerHTML ="<button onclick='restartGame(playQuiz)'>🔄 Restart</button>" +
-                     '<input id="quizAns" type="text">' +
-                     '<button id="quizBtn">Submit</button>' +
-                     '<p id="quizRes"></p>' +
-                     '<p id="quizScore"></p>';
+                    '<h3 id="quizQ"></h3>' +
+                    '<input id="quizAns" type="text">' +
+                    '<button id="quizBtn">Submit</button>' +
+                    '<p id="quizRes"></p>' +
+                    '<p id="quizScore"></p>';
+
 
     let qEl = document.getElementById("quizQ");
     let resEl = document.getElementById("quizRes");
@@ -458,30 +519,581 @@ function playQuiz() {
         resEl.innerText = "";
     }
     loadQ();
-
     btn.onclick = () => {
-        let userAns = ansEl.value.trim().toLowerCase();
-        let correctAns = questions[index].a.toLowerCase();
+    let userAns = ansEl.value.trim().toLowerCase();
+    let correctAns = questions[index].a.toLowerCase();
 
-        if (userAns === correctAns) {
-            resEl.innerText = "✅ Correct!";
-            score++;
-        } else {
-            resEl.innerText = "❌ Wrong! Answer: " + questions[index].a;
+    if (userAns === correctAns) {
+    resEl.innerText = "✅ Correct!";
+    score++;
+    } else {
+        resEl.innerText = "❌ Wrong! Answer: " + questions[index].a;
+    }
+
+    index++;
+    if (index < questions.length) {
+        setTimeout(loadQ, 1000);
+    } else {
+            resEl.innerText += " 🎉 Quiz finished!";
+            scoreEl.innerText = "Your score: " + score + "/" + questions.length;
+            btn.disabled = true;
+            ansEl.disabled = true;
+        }
+    };
+}
+function playRPS() {
+    changeBackground("rps-bg");
+
+    let area = document.getElementById("game-area");
+
+    let playerScore = 0;
+    let computerScore = 0;
+    let round = 1;
+    let gameOver = false;
+
+    area.innerHTML =
+        "<button onclick='restartGame(playRPS)'>🔄 Restart</button>" +
+        "<h3>Best of 5 (First to 3 Wins)</h3>" +
+        "<button class='rpsBtn' onclick='makeMove(\"Rock\")'>🪨 Rock</button>" +
+        "<button class='rpsBtn' onclick='makeMove(\"Paper\")'>📄 Paper</button>" +
+        "<button class='rpsBtn' onclick='makeMove(\"Scissors\")'>✂️ Scissors</button>" +
+        "<p id='rpsResult'></p>" +
+        "<p id='rpsScore'>You: 0 | Computer: 0</p>" +
+        "<p id='rpsRound'>Round: 1</p>";
+
+    window.makeMove = function(playerChoice) {
+
+        if (gameOver) return;
+
+        let choices = ["Rock", "Paper", "Scissors"];
+        let computerChoice = choices[Math.floor(Math.random() * 3)];
+        let result = "";
+
+        if (playerChoice === computerChoice) {
+            result = "🤝 It's a Draw!";
+        } 
+        else if (
+            (playerChoice === "Rock" && computerChoice === "Scissors") ||
+            (playerChoice === "Paper" && computerChoice === "Rock") ||
+            (playerChoice === "Scissors" && computerChoice === "Paper")
+        ) {
+            result = "🎉 You Win This Round!";
+            playerScore++;
+        } 
+        else {
+            result = "💻 Computer Wins This Round!";
+            computerScore++;
         }
 
-        index++;
-        if (index < questions.length) {
-            setTimeout(loadQ, 1000);
-        } else {
-                resEl.innerText += " 🎉 Quiz finished!";
-                scoreEl.innerText = "Your score: " + score + "/" + questions.length;
+        document.getElementById("rpsResult").innerText =
+            "You chose " + playerChoice +
+            " | Computer chose " + computerChoice +
+            " → " + result;
+
+        document.getElementById("rpsScore").innerText =
+            "You: " + playerScore + " | Computer: " + computerScore;
+
+        // Check winner
+        if (playerScore === 3 || computerScore === 3) {
+            gameOver = true;
+
+            let finalMsg = playerScore === 3
+                ? "🏆 YOU WON THE MATCH!"
+                : "💀 COMPUTER WON THE MATCH!";
+
+            document.getElementById("rpsResult").innerText += "\n\n" + finalMsg;
+
+            // Disable buttons
+            document.querySelectorAll(".rpsBtn").forEach(btn => {
                 btn.disabled = true;
-                ansEl.disabled = true;
-              }
-           };
+            });
+
+            return;
         }
-    </script>
+
+        round++;
+        document.getElementById("rpsRound").innerText = "Round: " + round;
+    };
+}
+function playSnake() {
+    changeBackground("snake-bg");
+
+    let area = document.getElementById("game-area");
+
+    area.innerHTML =
+        "<button onclick='restartGame(playSnake)'>🔄 Restart</button>" +
+        "<h3>Select Snake Speed</h3>" +
+        "<button onclick='startSnake(200)'>🐢 Slow</button>" +
+        "<button onclick='startSnake(120)'>🚶 Medium</button>" +
+        "<button onclick='startSnake(70)'>🚀 Fast</button>";
+}
+
+function startSnake(speed) {
+
+    let area = document.getElementById("game-area");
+
+    area.innerHTML =
+        "<button onclick='restartGame(playSnake)'>🔄 Restart</button>" +
+        "<h3>Snake Game 🐍</h3>" +
+        "<p id='snakeScore'>Score: 0</p>" +
+        "<canvas id='snakeCanvas' width='400' height='400'></canvas>";
+
+    let canvas = document.getElementById("snakeCanvas");
+    let ctx = canvas.getContext("2d");
+
+    let box = 20;
+    let score = 0;
+
+    let snake = [{ x: 10 * box, y: 10 * box }];
+    let direction = "RIGHT";
+
+    let food = generateFood();
+
+    function generateFood() {
+        return {
+            x: Math.floor(Math.random() * 20) * box,
+            y: Math.floor(Math.random() * 20) * box
+        };
+    }
+
+    document.onkeydown = function(e) {
+        if (e.key === "ArrowLeft" && direction !== "RIGHT") direction = "LEFT";
+        if (e.key === "ArrowUp" && direction !== "DOWN") direction = "UP";
+        if (e.key === "ArrowRight" && direction !== "LEFT") direction = "RIGHT";
+        if (e.key === "ArrowDown" && direction !== "UP") direction = "DOWN";
+    };
+
+    function draw() {
+        ctx.fillStyle = "#000";
+        ctx.fillRect(0, 0, 400, 400);
+
+        // Draw snake
+        snake.forEach((segment, i) => {
+
+            let gradient = ctx.createLinearGradient(
+                segment.x, segment.y,
+                segment.x + box, segment.y + box
+            );
+
+            gradient.addColorStop(0, "#00ffcc");
+            gradient.addColorStop(1, "#00aaff");
+
+            ctx.fillStyle = gradient;
+
+            if (i === 0) {
+                ctx.shadowBlur = 25;
+                ctx.shadowColor = "#00ffff";
+            } else {
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = "#00ccff";
+            }
+
+            ctx.beginPath();
+            ctx.roundRect(segment.x, segment.y, box, box, 6);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            // Eyes
+            if (i === 0) {
+                ctx.fillStyle = "white";
+                ctx.beginPath();
+                ctx.arc(segment.x + 6, segment.y + 6, 3, 0, Math.PI * 2);
+                ctx.arc(segment.x + box - 6, segment.y + 6, 3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        });
+
+        // Draw food
+        ctx.fillStyle = "red";
+        ctx.beginPath();
+        ctx.arc(food.x + box / 2, food.y + box / 2, box / 2, 0, Math.PI * 2);
+        ctx.fill();
+
+        let headX = snake[0].x;
+        let headY = snake[0].y;
+
+        if (direction === "LEFT") headX -= box;
+        if (direction === "UP") headY -= box;
+        if (direction === "RIGHT") headX += box;
+        if (direction === "DOWN") headY += box;
+
+        // Collision
+        // Allow smoother edge handling
+let gridSize = 400;
+let buffer = box; // one grid buffer
+
+if (
+    headX < -buffer ||
+    headY < -buffer ||
+    headX >= gridSize + buffer ||
+    headY >= gridSize + buffer
+) {
+    clearInterval(game);
+    ctx.fillStyle = "white";
+    ctx.font = "30px Arial";
+    ctx.fillText("GAME OVER 💀", 100, 200);
+    return;
+}
+
+// Self collision
+if (snake.some(seg => seg.x === headX && seg.y === headY)) {
+    clearInterval(game);
+    ctx.fillStyle = "white";
+    ctx.font = "30px Arial";
+    ctx.fillText("GAME OVER 💀", 100, 200);
+    return;
+}
+
+
+        if (headX === food.x && headY === food.y) {
+            score++;
+            document.getElementById("snakeScore").innerText = "Score: " + score;
+            food = generateFood();
+        } else {
+            snake.pop();
+        }
+
+        snake.unshift({ x: headX, y: headY });
+    }
+
+    let game = setInterval(draw, speed);
+}
+
+
+function playReaction() {
+    changeBackground("reaction-bg");
+
+    let area = document.getElementById("game-area");
+
+    area.innerHTML =
+        "<button onclick='restartGame(playReaction)'>🔄 Restart</button>" +
+        "<h3 id='reactionMsg'>Wait for green...</h3>" +
+        "<button id='reactionBtn' disabled>CLICK!</button>" +
+        "<p id='reactionTime'></p>";
+
+    let btn = document.getElementById("reactionBtn");
+    let msg = document.getElementById("reactionMsg");
+    let timeEl = document.getElementById("reactionTime");
+
+    let startTime;
+
+    setTimeout(() => {
+        msg.innerText = "CLICK NOW!";
+        btn.disabled = false;
+        btn.style.background = "lime";
+        startTime = Date.now();
+    }, Math.random() * 3000 + 2000);
+
+    btn.onclick = function() {
+        let reactionTime = Date.now() - startTime;
+        timeEl.innerText = "⏱ Reaction Time: " + reactionTime + " ms";
+        btn.disabled = true;
+    };
+}
+function playMath() {
+    changeBackground("math-bg");
+
+    let area = document.getElementById("game-area");
+    let score = 0;
+    let questionCount = 0;
+
+    area.innerHTML =
+        "<button onclick='restartGame(playMath)'>🔄 Restart</button>" +
+        "<h3 id='mathQ'></h3>" +
+        "<input type='number' id='mathAns'>" +
+        "<button id='mathBtn'>Submit</button>" +
+        "<p id='mathRes'></p>" +
+        "<p id='mathScore'>Score: 0</p>";
+
+    let qEl = document.getElementById("mathQ");
+    let ansEl = document.getElementById("mathAns");
+    let resEl = document.getElementById("mathRes");
+    let scoreEl = document.getElementById("mathScore");
+
+    let num1, num2;
+
+    function newQuestion() {
+        num1 = Math.floor(Math.random() * 20);
+        num2 = Math.floor(Math.random() * 20);
+        qEl.innerText = `What is ${num1} + ${num2}?`;
+        ansEl.value = "";
+    }
+
+    newQuestion();
+
+    document.getElementById("mathBtn").onclick = function() {
+        let userAns = Number(ansEl.value);
+        if (userAns === num1 + num2) {
+            score++;
+            resEl.innerText = "✅ Correct!";
+        } else {
+            resEl.innerText = "❌ Wrong!";
+        }
+
+        questionCount++;
+        scoreEl.innerText = "Score: " + score;
+
+        if (questionCount === 5) {
+            resEl.innerText += " 🎉 Game Over!";
+            this.disabled = true;
+            ansEl.disabled = true;
+        } else {
+            newQuestion();
+        }
+    };
+}
+function playSnakeMulti() {
+    changeBackground("snake-bg");
+
+    let area = document.getElementById("game-area");
+
+    area.innerHTML =
+        "<button onclick='restartGame(playSnakeMulti)'>🔄 Restart</button>" +
+        "<h3>2 Player Snake 🐍🔥</h3>" +
+        "<p>Player 1: Arrow Keys | Player 2: WASD</p>" +
+        "<canvas id='snakeCanvas' width='400' height='400'></canvas>";
+
+    let canvas = document.getElementById("snakeCanvas");
+    let ctx = canvas.getContext("2d");
+
+    let box = 20;
+
+    let snake1 = [{ x: 5 * box, y: 10 * box }];
+    let snake2 = [{ x: 15 * box, y: 10 * box }];
+
+    let dir1 = "RIGHT";
+    let dir2 = "LEFT";
+
+    document.onkeydown = function(e) {
+
+        // Player 1
+        if (e.key === "ArrowLeft" && dir1 !== "RIGHT") dir1 = "LEFT";
+        if (e.key === "ArrowRight" && dir1 !== "LEFT") dir1 = "RIGHT";
+        if (e.key === "ArrowUp" && dir1 !== "DOWN") dir1 = "UP";
+        if (e.key === "ArrowDown" && dir1 !== "UP") dir1 = "DOWN";
+
+        // Player 2
+        if (e.key === "a" && dir2 !== "RIGHT") dir2 = "LEFT";
+        if (e.key === "d" && dir2 !== "LEFT") dir2 = "RIGHT";
+        if (e.key === "w" && dir2 !== "DOWN") dir2 = "UP";
+        if (e.key === "s" && dir2 !== "UP") dir2 = "DOWN";
+    };
+
+    function move(snake, dir) {
+        let headX = snake[0].x;
+        let headY = snake[0].y;
+
+        if (dir === "LEFT") headX -= box;
+        if (dir === "RIGHT") headX += box;
+        if (dir === "UP") headY -= box;
+        if (dir === "DOWN") headY += box;
+
+        return { x: headX, y: headY };
+    }
+
+    function draw() {
+        ctx.fillStyle = "black";
+        ctx.fillRect(0, 0, 400, 400);
+
+        let newHead1 = move(snake1, dir1);
+        let newHead2 = move(snake2, dir2);
+
+        // Wall collision
+        if (newHead1.x < 0 || newHead1.x >= 400 || newHead1.y < 0 || newHead1.y >= 400)
+            return endGame("Player 2 Wins 🔥");
+
+        if (newHead2.x < 0 || newHead2.x >= 400 || newHead2.y < 0 || newHead2.y >= 400)
+            return endGame("Player 1 Wins 🔥");
+
+        snake1.unshift(newHead1);
+        snake2.unshift(newHead2);
+
+        snake1.pop();
+        snake2.pop();
+
+        ctx.fillStyle = "#00ffff";
+        snake1.forEach(s => ctx.fillRect(s.x, s.y, box, box));
+
+        ctx.fillStyle = "#ff00ff";
+        snake2.forEach(s => ctx.fillRect(s.x, s.y, box, box));
+    }
+
+    function endGame(msg) {
+        clearInterval(game);
+        ctx.fillStyle = "white";
+        ctx.font = "25px Arial";
+        ctx.fillText(msg, 100, 200);
+    }
+
+    let game = setInterval(draw, 120);
+}
+function playAimDuel() {
+    changeBackground("aim-bg");
+
+    let area = document.getElementById("game-area");
+
+    area.innerHTML =
+        "<button onclick='restartGame(playAimDuel)'>🔄 Restart</button>" +
+        "<h3>🔫 AIM DUEL</h3>" +
+        "<p>Player 1: A | Player 2: L</p>" +
+        "<div id='duelBox' style='margin:20px auto; width:300px; height:150px; background:red; border-radius:15px;'></div>" +
+        "<h2 id='duelMsg'>Wait for GREEN...</h2>";
+
+    let box = document.getElementById("duelBox");
+    let msg = document.getElementById("duelMsg");
+
+    let started = false;
+    let over = false;
+
+    setTimeout(() => {
+        box.style.background = "lime";
+        msg.innerText = "SHOOT!";
+        started = true;
+    }, Math.random() * 3000 + 2000);
+
+    document.onkeydown = function(e) {
+
+        if (over) return;
+
+        if (!started) {
+            if (e.key === "a") return end("Player 2 Wins! 💀");
+            if (e.key === "l") return end("Player 1 Wins! 💀");
+        }
+
+        if (started) {
+            if (e.key === "a") return end("Player 1 Wins! 🔥");
+            if (e.key === "l") return end("Player 2 Wins! 🔥");
+        }
+    };
+
+    function end(text) {
+        over = true;
+        msg.innerText = text;
+        box.style.background = "#333";
+    }
+}
+function playFightGame() {
+    changeBackground("fight-bg");
+
+    let area = document.getElementById("game-area");
+
+    area.innerHTML =
+        "<button onclick='restartGame(playFightGame)'>🔄 Restart</button>" +
+        "<h3>🔫 2 Player Gun Arena</h3>" +
+        "<p>Player 1: Arrows + . | Player 2: WASD + F</p>" +
+        "<p id='hpDisplay'>P1 HP: 100 | P2 HP: 100</p>" +
+        "<canvas id='fightCanvas' width='700' height='350'></canvas>";
+
+    let canvas = document.getElementById("fightCanvas");
+    let ctx = canvas.getContext("2d");
+
+    let player1 = { x: 100, y: 250, width: 40, height: 60, hp: 100 };
+    let player2 = { x: 550, y: 250, width: 40, height: 60, hp: 100 };
+
+    let bullets = [];
+
+    let gravity = 2;
+    let v1 = 0;
+    let v2 = 0;
+
+    document.onkeydown = function(e) {
+
+        // Player 1 movement
+        if (e.key === "ArrowLeft") player1.x -= 15;
+        if (e.key === "ArrowRight") player1.x += 15;
+        if (e.key === "ArrowUp" && player1.y === 250) v1 = -20;
+
+        // Player 1 shoot
+        if (e.key === ".") {
+            bullets.push({ x: player1.x + 40, y: player1.y + 30, dir: 1 });
+        }
+
+        // Player 2 movement
+        if (e.key === "a") player2.x -= 15;
+        if (e.key === "d") player2.x += 15;
+        if (e.key === "w" && player2.y === 250) v2 = -20;
+
+        // Player 2 shoot
+        if (e.key === "f") {
+            bullets.push({ x: player2.x, y: player2.y + 30, dir: -1 });
+        }
+    };
+
+    function updateHP() {
+        document.getElementById("hpDisplay").innerText =
+            `P1 HP: ${player1.hp} | P2 HP: ${player2.hp}`;
+    }
+
+    function drawPlayer(player, color) {
+        ctx.fillStyle = color;
+        ctx.fillRect(player.x, player.y, player.width, player.height);
+    }
+
+    function update() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Gravity
+        v1 += gravity;
+        v2 += gravity;
+        player1.y += v1;
+        player2.y += v2;
+
+        if (player1.y >= 250) { player1.y = 250; v1 = 0; }
+        if (player2.y >= 250) { player2.y = 250; v2 = 0; }
+
+        // Update bullets
+        bullets.forEach((b, index) => {
+            b.x += b.dir * 10;
+
+            ctx.fillStyle = "yellow";
+            ctx.fillRect(b.x, b.y, 10, 5);
+
+            // Hit detection
+            if (
+                b.x < player2.x + player2.width &&
+                b.x + 10 > player2.x &&
+                b.y < player2.y + player2.height &&
+                b.y + 5 > player2.y
+            ) {
+                player2.hp -= 10;
+                updateHP();
+                bullets.splice(index, 1);
+            }
+
+            if (
+                b.x < player1.x + player1.width &&
+                b.x + 10 > player1.x &&
+                b.y < player1.y + player1.height &&
+                b.y + 5 > player1.y
+            ) {
+                player1.hp -= 10;
+                updateHP();
+                bullets.splice(index, 1);
+            }
+
+            if (b.x < 0 || b.x > canvas.width) {
+                bullets.splice(index, 1);
+            }
+        });
+
+        if (player1.hp <= 0) return endGame("Player 2 Wins 🔥");
+        if (player2.hp <= 0) return endGame("Player 1 Wins 🔥");
+
+        drawPlayer(player1, "#00ffff");
+        drawPlayer(player2, "#ff00ff");
+    }
+
+    function endGame(text) {
+        clearInterval(game);
+        ctx.fillStyle = "white";
+        ctx.font = "30px Arial";
+        ctx.fillText(text, 250, 150);
+    }
+
+    let game = setInterval(update, 30);
+}
+
+</script>
 </body>
 </html>
 
