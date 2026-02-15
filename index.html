@@ -3,108 +3,182 @@
 <head>
     <meta charset="UTF-8">
     <title>Game Hub 🎮</title>
-    <style>
-        /* Global Styles */
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            margin: 0;
-            padding: 0;
-            background: linear-gradient(135deg, #1f1c2c, #928dab);
-            color: #fff;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-        h1 {
-            margin: 30px 0 10px;
-            font-size: 2.5em;
-            text-shadow: 2px 2px 6px rgba(0,0,0,0.5);
-        }
-        .game-container {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 15px;
-            margin: 20px;
-        }
-        button {
-            padding: 12px 24px;
-            background: #4CAF50;
-            border: none;
-            border-radius: 8px;
-            color: white;
-            cursor: pointer;
-            font-size: 16px;
-            transition: transform 0.2s, background 0.3s;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
-        }
-        button:hover {
-            background: #45a049;
-            transform: scale(1.05);
-        }
-        #game-area {
-            margin-top: 30px;
-            font-size: 18px;
-            background: rgba(0,0,0,0.4);
-            padding: 20px;
-            border-radius: 12px;
-            width: 90%;
-            max-width: 600px;
-            box-shadow: 0 6px 12px rgba(0,0,0,0.4);
-        }
+   <style>
 
-        /* Tic Tac Toe */
-        .tic-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 100px);
-            gap: 8px;
-            justify-content: center;
-            margin-top: 20px;
-        }
-        .tic-cell {
-            width: 100px; height: 100px;
-            background: #333;
-            color: #fff;
-            font-size: 2em;
-            display: flex; align-items: center; justify-content: center;
-            cursor: pointer;
-            border-radius: 8px;
-            transition: background 0.3s;
-        }
-        .tic-cell:hover { background: #555; }
+/* ===== GAMING NEON THEME ===== */
 
-        /* Memory Game */
-        .memory-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 90px);
-            gap: 12px;
-            justify-content: center;
-            margin-top: 20px;
-        }
-        .memory-card {
-            width: 90px; height: 90px;
-            background: #444; color: transparent;
-            font-size: 2em;
-            display: flex; align-items: center; justify-content: center;
-            cursor: pointer;
-            border-radius: 10px;
-            transition: transform 0.3s, background 0.3s;
-        }
-        .memory-card:hover { transform: scale(1.05); }
-        .memory-card.flipped {
-            background: #4CAF50; color: #fff;
-        }
+body {
+    margin: 0;
+    font-family: 'Orbitron', sans-serif;
+    background: radial-gradient(circle at top, #0f0c29, #302b63, #24243e);
+    color: white;
+    text-align: center;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
 
-        /* Inputs */
-        input[type="number"], input[type="text"] {
-            padding: 8px;
-            border-radius: 6px;
-            border: none;
-            margin: 8px;
-            font-size: 16px;
-        }
-    </style>
+/* Animated Title */
+h1 {
+    margin-top: 40px;
+    font-size: 3rem;
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    animation: glow 2s infinite alternate;
+}
+
+@keyframes glow {
+    from { text-shadow: 0 0 10px #00f2ff, 0 0 20px #00f2ff; }
+    to { text-shadow: 0 0 20px #ff00ff, 0 0 40px #ff00ff; }
+}
+
+/* Game Buttons Layout */
+.game-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 25px;
+    padding: 40px;
+    max-width: 1000px;
+    margin: auto;
+}
+
+/* Neon Buttons */
+button {
+    padding: 15px;
+    border-radius: 12px;
+    border: 2px solid #00f2ff;
+    background: transparent;
+    color: #00f2ff;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s ease;
+    box-shadow: 0 0 15px #00f2ff;
+}
+
+button:hover {
+    background: #00f2ff;
+    color: black;
+    box-shadow: 0 0 25px #ff00ff;
+    transform: scale(1.05);
+}
+
+/* Game Area Neon Card */
+#game-area {
+    margin: 50px auto;
+    padding: 30px;
+    width: 90%;
+    max-width: 700px;
+    border-radius: 20px;
+    background: rgba(0, 0, 0, 0.6);
+    border: 2px solid #ff00ff;
+    box-shadow: 0 0 25px #ff00ff;
+    backdrop-filter: blur(10px);
+    font-size: 18px;
+}
+
+/* Inputs */
+input {
+    padding: 10px;
+    border-radius: 8px;
+    border: 2px solid #00f2ff;
+    background: black;
+    color: #00f2ff;
+    margin: 10px;
+    font-size: 16px;
+}
+
+/* Tic Tac Toe */
+.tic-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 100px);
+    gap: 15px;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.tic-cell {
+    width: 100px;
+    height: 100px;
+    background: black;
+    border: 2px solid #00f2ff;
+    font-size: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.tic-cell:hover {
+    background: #00f2ff;
+    color: black;
+}
+
+/* Memory Game */
+.memory-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 90px);
+    gap: 15px;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.memory-card {
+    width: 90px;
+    height: 90px;
+    background: black;
+    border: 2px solid #ff00ff;
+    font-size: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: transparent;
+    transition: 0.3s;
+}
+
+.memory-card.flipped {
+    background: #ff00ff;
+    color: black;
+}
+
+.memory-card:hover {
+    box-shadow: 0 0 20px #ff00ff;
+}
+/* Default Background */
+.default-bg {
+    background: radial-gradient(circle at top, #0f0c29, #302b63, #24243e);
+}
+
+/* Guess Game */
+.guess-bg {
+    background: linear-gradient(135deg, #ff512f, #dd2476);
+}
+
+/* Clicker Game */
+.clicker-bg {
+    background: linear-gradient(135deg, #f7971e, #ffd200);
+}
+
+/* Tic Tac Toe */
+.tic-bg {
+    background: linear-gradient(135deg, #00c6ff, #0072ff);
+}
+
+/* Memory Game */
+.memory-bg {
+    background: linear-gradient(135deg, #fc00ff, #00dbde);
+}
+
+/* Quiz Game */
+.quiz-bg {
+    background: linear-gradient(135deg, #11998e, #38ef7d);
+}
+#game-area button {
+    margin-bottom: 15px;
+}
+
+</style>
 </head>
 <body>
     <h1>Welcome to Game Hub 🎮</h1>
@@ -119,14 +193,22 @@
     <div id="game-area"></div>
 
     <script>
+        function restartGame(gameFunction) {
+            gameFunction();
+        }
+
         // --- Keep all your existing game JS exactly as before ---
         // Guess the Number
+        function changeBackground(className) {
+        document.body.className = className;
+        }
         function playGuess() {
+            changeBackground("guess-bg");
             let number = Math.floor(Math.random() * 100) + 1;
             let attempts = 0;
             let area = document.getElementById("game-area");
-
-            area.innerHTML = "<p>Guess a number between 1 and 100:</p>" +
+            area.innerHTML ="<p>Guess a number between 1 and 100:</p>" +
+                            "<button onclick='restartGame(playGuess)'>🔄 Restart</button>" +
                              "<input id='guessInput' type='number' min='1' max='100'>" +
                              "<button id='guessBtn'>Submit</button>" +
                              "<p id='guessRes'></p>";
@@ -156,12 +238,14 @@
         }
 
         // Clicker Game
+        
         function playClicker() {
+            changeBackground("clicker-bg");
             let score = 0;
             let timeLeft = 10;
             let area = document.getElementById("game-area");
 
-            area.innerHTML = "<p>Click the button as fast as you can!</p>" +
+            area.innerHTML ="<button onclick='restartGame(playClicker)'>🔄 Restart</button>" +
                              "<button id='clickBtn'>Click Me!</button>" +
                              "<p id='score'>Score: 0</p>" +
                              "<p id='timer'>Time left: " + timeLeft + "s</p>";
@@ -182,57 +266,129 @@
                     clearInterval(countdown);
                     btn.disabled = true;
                     timerEl.innerText = "⏰ Time's up!";
-                    area.innerHTML += "<p>🎉 Final Score: " + score + "</p>";
+
+                    // Get best score from local storage
+                    let bestScore = localStorage.getItem("clickerBest");
+
+                    if (!bestScore || score > bestScore) {
+                        localStorage.setItem("clickerBest", score);
+                        bestScore = score;
+                    }
+
+                    area.innerHTML += `
+                    <p>🎉 Final Score: ${score}</p>
+                    <p>🏆 Best Score: ${bestScore}</p>
+    `               ;
                 }
+
             }, 1000);
         }
 
         // Tic Tac Toe
         function playTicTacToe() {
-            let area = document.getElementById("game-area");
-            area.innerHTML = "<div class='tic-grid' id='ticGrid'></div><p id='ticStatus'>Player X's turn</p>";
-            let grid = document.getElementById("ticGrid");
-            let board = Array(9).fill("");
-            let current = "X";
+    changeBackground("tic-bg");
 
-            board.forEach((_, i) => {
-                let cell = document.createElement("div");
-                cell.className = "tic-cell";
-                cell.onclick = () => {
-                    if (!board[i]) {
-                        board[i] = current;
-                        cell.innerText = current;
-                        if (checkWin(board, current)) {
-                            document.getElementById("ticStatus").innerText = "🎉 Player " + current + " wins!";
-                            grid.querySelectorAll(".tic-cell").forEach(c => c.onclick = null);
-                        } else {
-                            current = current === "X" ? "O" : "X";
-                            document.getElementById("ticStatus").innerText = "Player " + current + "'s turn";
-                        }
-                    }
-                };
-                grid.appendChild(cell);
-            });
+    let area = document.getElementById("game-area");
 
-            function checkWin(b, p) {
-                const wins = [
-                    [0,1,2],[3,4,5],[6,7,8],
-                    [0,3,6],[1,4,7],[2,5,8],
-                    [0,4,8],[2,4,6]
-                ];
-                return wins.some(combo => combo.every(i => b[i] === p));
+    area.innerHTML = `
+        <h3>Select Mode</h3>
+        <button onclick="startTicTacToe(false)">👥 Play with Friend</button>
+        <button onclick="startTicTacToe(true)">🤖 Play with Computer</button>
+    `;
+}
+function startTicTacToe(vsComputer) {
+    let area = document.getElementById("game-area");
+
+    area.innerHTML = `
+        <button onclick="restartGame(playTicTacToe)">🔄 Restart</button>
+        <div class='tic-grid' id='ticGrid'></div>
+        <p id='ticStatus'>Player X's turn</p>
+    `;
+
+    let grid = document.getElementById("ticGrid");
+    let board = Array(9).fill("");
+    let current = "X";
+
+    board.forEach((_, i) => {
+        let cell = document.createElement("div");
+        cell.className = "tic-cell";
+
+        cell.onclick = () => {
+            if (!board[i]) {
+                makeMove(i, cell);
+                
+                if (vsComputer && current === "O") {
+                    setTimeout(computerMove, 500);
+                }
             }
+        };
+
+        grid.appendChild(cell);
+    });
+
+    function makeMove(index, cellElement) {
+        board[index] = current;
+        cellElement.innerText = current;
+
+        if (checkWin(current)) {
+            document.getElementById("ticStatus").innerText =
+                "🎉 Player " + current + " wins!";
+            disableBoard();
+            return;
         }
+
+        if (!board.includes("")) {
+            document.getElementById("ticStatus").innerText = "🤝 It's a draw!";
+            return;
+        }
+
+        current = current === "X" ? "O" : "X";
+        document.getElementById("ticStatus").innerText =
+            "Player " + current + "'s turn";
+    }
+
+    function computerMove() {
+        let emptyIndexes = board
+            .map((val, idx) => val === "" ? idx : null)
+            .filter(val => val !== null);
+
+        if (emptyIndexes.length === 0) return;
+
+        let randomIndex = emptyIndexes[Math.floor(Math.random() * emptyIndexes.length)];
+        let cell = grid.children[randomIndex];
+
+        makeMove(randomIndex, cell);
+    }
+
+    function disableBoard() {
+        Array.from(grid.children).forEach(cell => cell.onclick = null);
+    }
+
+    function checkWin(player) {
+        const wins = [
+            [0,1,2],[3,4,5],[6,7,8],
+            [0,3,6],[1,4,7],[2,5,8],
+            [0,4,8],[2,4,6]
+        ];
+
+        return wins.some(combo =>
+            combo.every(index => board[index] === player)
+        );
+    }
+}
 
         // Memory Game
         function playMemory() {
+    changeBackground("memory-bg");
+
     let area = document.getElementById("game-area");
     // Add more symbols for more pairs
     let symbols = ["🍎","🍌","🍇","🍒","🍉","🍍","🥝","🍓",
                    "🍎","🍌","🍇","🍒","🍉","🍍","🥝","🍓"];
     symbols.sort(() => Math.random() - 0.5);
 
-    area.innerHTML = '<div class="memory-grid" id="memGrid"></div>';
+    area.innerHTML ="<button onclick='restartGame(playMemory)'>🔄 Restart</button>" +
+                    '<div class="memory-grid" id="memGrid"></div>';
     let grid = document.getElementById("memGrid");
     let flipped = [];
     let matched = [];
@@ -268,6 +424,7 @@
         // Quiz Game
         // Quiz Game
 function playQuiz() {
+    changeBackground("quiz-bg");
     let area = document.getElementById("game-area");
     let questions = [
         {q: "Which language is used to style web pages?", a: "CSS"},
@@ -283,7 +440,7 @@ function playQuiz() {
     let index = 0;
     let score = 0;
 
-    area.innerHTML = '<p id="quizQ"></p>' +
+    area.innerHTML ="<button onclick='restartGame(playQuiz)'>🔄 Restart</button>" +
                      '<input id="quizAns" type="text">' +
                      '<button id="quizBtn">Submit</button>' +
                      '<p id="quizRes"></p>' +
