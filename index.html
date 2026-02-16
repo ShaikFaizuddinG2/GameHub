@@ -633,10 +633,18 @@ function startSnake(speed) {
     let area = document.getElementById("game-area");
 
     area.innerHTML =
-        "<button onclick='restartGame(playSnake)'>🔄 Restart</button>" +
-        "<h3>Snake Game 🐍</h3>" +
-        "<p id='snakeScore'>Score: 0</p>" +
-        "<canvas id='snakeCanvas' width='400' height='400'></canvas>";
+    "<button onclick='restartGame(playSnake)'>🔄 Restart</button>" +
+    "<h3>Snake Game 🐍</h3>" +
+    "<p id='snakeScore'>Score: 0</p>" +
+    "<canvas id='snakeCanvas' width='400' height='400'></canvas>" +
+
+    "<div style='margin-top:20px'>" +
+    "<button onclick=\"setDir('LEFT')\">⬅</button>" +
+    "<button onclick=\"setDir('UP')\">⬆</button>" +
+    "<button onclick=\"setDir('DOWN')\">⬇</button>" +
+    "<button onclick=\"setDir('RIGHT')\">➡</button>" +
+    "</div>";
+
 
     let canvas = document.getElementById("snakeCanvas");
     let ctx = canvas.getContext("2d");
@@ -662,6 +670,13 @@ function startSnake(speed) {
         if (e.key === "ArrowRight" && direction !== "LEFT") direction = "RIGHT";
         if (e.key === "ArrowDown" && direction !== "UP") direction = "DOWN";
     };
+    window.setDir = function(dir) {
+    if (dir === "LEFT" && direction !== "RIGHT") direction = "LEFT";
+    if (dir === "UP" && direction !== "DOWN") direction = "UP";
+    if (dir === "RIGHT" && direction !== "LEFT") direction = "RIGHT";
+    if (dir === "DOWN" && direction !== "UP") direction = "DOWN";
+};
+
 
     function draw() {
         ctx.fillStyle = "#000";
@@ -933,11 +948,15 @@ function playAimDuel() {
     let area = document.getElementById("game-area");
 
     area.innerHTML =
-        "<button onclick='restartGame(playAimDuel)'>🔄 Restart</button>" +
-        "<h3>🔫 AIM DUEL</h3>" +
-        "<p>Player 1: A | Player 2: L</p>" +
-        "<div id='duelBox' style='margin:20px auto; width:300px; height:150px; background:red; border-radius:15px;'></div>" +
-        "<h2 id='duelMsg'>Wait for GREEN...</h2>";
+    "<button onclick='restartGame(playAimDuel)'>🔄 Restart</button>" +
+    "<h3>🔫 AIM DUEL</h3>" +
+    "<div id='duelBox' style='margin:20px auto; width:300px; height:150px; background:red; border-radius:15px;'></div>" +
+    "<h2 id='duelMsg'>Wait for GREEN...</h2>" +
+
+    "<div style='margin-top:20px'>" +
+    "<button onclick='player1Shoot()'>Player 1 🔫</button>" +
+    "<button onclick='player2Shoot()'>Player 2 🔫</button>" +
+    "</div>";
 
     let box = document.getElementById("duelBox");
     let msg = document.getElementById("duelMsg");
@@ -950,6 +969,26 @@ function playAimDuel() {
         msg.innerText = "SHOOT!";
         started = true;
     }, Math.random() * 3000 + 2000);
+    window.player1Shoot = function() {
+    if (over) return;
+
+    if (!started) {
+        end("Player 2 Wins! 💀");
+    } else {
+        end("Player 1 Wins! 🔥");
+    }
+};
+
+window.player2Shoot = function() {
+    if (over) return;
+
+    if (!started) {
+        end("Player 1 Wins! 💀");
+    } else {
+        end("Player 2 Wins! 🔥");
+    }
+};
+
 
     document.onkeydown = function(e) {
 
@@ -978,11 +1017,27 @@ function playFightGame() {
     let area = document.getElementById("game-area");
 
     area.innerHTML =
-        "<button onclick='restartGame(playFightGame)'>🔄 Restart</button>" +
-        "<h3>🔫 2 Player Gun Arena</h3>" +
-        "<p>Player 1: Arrows + . | Player 2: WASD + F</p>" +
-        "<p id='hpDisplay'>P1 HP: 100 | P2 HP: 100</p>" +
-        "<canvas id='fightCanvas' width='700' height='350'></canvas>";
+    "<button onclick='restartGame(playFightGame)'>🔄 Restart</button>" +
+    "<h3>🔫 2 Player Gun Arena</h3>" +
+    "<p id='hpDisplay'>P1 HP: 100 | P2 HP: 100</p>" +
+    "<canvas id='fightCanvas' width='700' height='350'></canvas>" +
+
+    "<div style='margin-top:20px'>" +
+
+    "<h4>Player 1</h4>" +
+    "<button onclick=\"p1Move('left')\">⬅</button>" +
+    "<button onclick=\"p1Move('right')\">➡</button>" +
+    "<button onclick=\"p1Jump()\">⬆</button>" +
+    "<button onclick=\"p1Shoot()\">🔫</button>" +
+
+    "<h4>Player 2</h4>" +
+    "<button onclick=\"p2Move('left')\">⬅</button>" +
+    "<button onclick=\"p2Move('right')\">➡</button>" +
+    "<button onclick=\"p2Jump()\">⬆</button>" +
+    "<button onclick=\"p2Shoot()\">🔫</button>" +
+
+    "</div>";
+
 
     let canvas = document.getElementById("fightCanvas");
     let ctx = canvas.getContext("2d");
@@ -1018,6 +1073,34 @@ function playFightGame() {
             bullets.push({ x: player2.x, y: player2.y + 30, dir: -1 });
         }
     };
+    // ===== MOBILE CONTROLS =====
+
+window.p1Move = function(dir) {
+    if (dir === "left") player1.x -= 15;
+    if (dir === "right") player1.x += 15;
+};
+
+window.p1Jump = function() {
+    if (player1.y === 250) v1 = -20;
+};
+
+window.p1Shoot = function() {
+    bullets.push({ x: player1.x + 40, y: player1.y + 30, dir: 1 });
+};
+
+window.p2Move = function(dir) {
+    if (dir === "left") player2.x -= 15;
+    if (dir === "right") player2.x += 15;
+};
+
+window.p2Jump = function() {
+    if (player2.y === 250) v2 = -20;
+};
+
+window.p2Shoot = function() {
+    bullets.push({ x: player2.x, y: player2.y + 30, dir: -1 });
+};
+
 
     function updateHP() {
         document.getElementById("hpDisplay").innerText =
@@ -1096,4 +1179,6 @@ function playFightGame() {
 </script>
 </body>
 </html>
+
+
 
